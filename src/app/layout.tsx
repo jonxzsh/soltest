@@ -1,3 +1,4 @@
+import Header from "@/components/header";
 import "@/styles/globals.css";
 
 import { type Metadata } from "next";
@@ -19,7 +20,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${geist.variable}`}>
-      <body>{children}</body>
+      <body className="dark flex w-full flex-col items-center justify-center">
+        <Header />
+        <main className="flex w-full max-w-7xl items-center justify-center">
+          {children}
+        </main>
+      </body>
     </html>
   );
 }
