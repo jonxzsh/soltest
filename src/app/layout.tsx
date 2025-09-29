@@ -22,7 +22,7 @@ export default function RootLayout({
     <html lang="en" className={`${geist.variable}`}>
       <body className="dark flex w-full flex-col items-center justify-center">
         <Header />
-        <main className="flex w-full max-w-7xl items-center justify-center">
+        <main className="flex w-full max-w-7xl items-center justify-center px-4 sm:px-0">
           {children}
         </main>
       </body>

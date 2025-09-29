@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { WebsocketCoin } from "@/types/websocket";
 import { CheckIcon, CopyIcon, TwitterIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
 import { Badge } from "../ui/badge";
@@ -42,14 +43,17 @@ function CoinCardImage({
       {...props}
     >
       {src && !imgError ? (
-        <img
+        <Image
           src={src}
           alt={alt}
+          width={48}
+          height={48}
+          unoptimized
           className={cn(
             "h-full w-full object-cover transition-opacity",
             imgLoading ? "opacity-0" : "opacity-100",
           )}
-          onLoad={() => setImgLoading(false)}
+          onLoadingComplete={() => setImgLoading(false)}
           onError={() => setImgError(true)}
         />
       ) : (
@@ -193,7 +197,10 @@ const CoinCard = ({
 } & React.ComponentProps<"div">) => {
   const hasMetadata = coin.retrievedMetadata;
   const hasDescription = hasMetadata?.description;
-  const hasLinks = hasMetadata?.twitter || hasMetadata?.website;
+  const hasLinks = Boolean(hasMetadata?.twitter ?? hasMetadata?.website);
+  const createdOn = hasMetadata?.createdOn;
+  const twitterUrl = hasMetadata?.twitter;
+  const websiteUrl = hasMetadata?.website;
 
   return (
     <CoinCardBase className={className} {...props}>
@@ -217,9 +224,9 @@ const CoinCard = ({
 
         {hasLinks && (
           <CoinCardMeta>
-            {hasMetadata.createdOn && (
+            {createdOn && (
               <Link
-                href={hasMetadata.createdOn}
+                href={createdOn}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group transition-colors"
@@ -227,14 +234,12 @@ const CoinCard = ({
                 <span className="group-hover:text-muted-foreground">
                   created on
                 </span>{" "}
-                <span className="group-hover:text-primary">
-                  {hasMetadata.createdOn}
-                </span>
+                <span className="group-hover:text-primary">{createdOn}</span>
               </Link>
             )}
-            {hasMetadata.twitter && (
+            {twitterUrl && (
               <Link
-                href={hasMetadata.twitter}
+                href={twitterUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors"
@@ -245,9 +250,9 @@ const CoinCard = ({
                 </div>
               </Link>
             )}
-            {hasMetadata.website && (
+            {websiteUrl && (
               <Link
-                href={hasMetadata.website}
+                href={websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-primary transition-colors"

@@ -2,7 +2,6 @@
 
 import CoinCard from "@/components/cosmos/coin-card";
 import WebsocketStatus from "@/components/cosmos/websocket-status";
-import { Alert } from "@/components/ui/alert";
 import {
   Card,
   CardDescription,
@@ -12,19 +11,11 @@ import {
 import { useWebSocket } from "@/hooks/useWebSocket";
 
 const Page = () => {
-  const { status, messages, error, reconnect } = useWebSocket();
+  const { status, messages, reconnect } = useWebSocket();
 
   return (
     <div className="w-full max-w-full space-y-6 p-6">
       <WebsocketStatus status={status} onReconnect={reconnect} />
-
-      {error && (
-        <Alert className="border-red-500 bg-red-950/20">
-          <div className="text-red-400">
-            <strong>Connection Error:</strong> {error}
-          </div>
-        </Alert>
-      )}
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">

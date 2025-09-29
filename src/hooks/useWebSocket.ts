@@ -6,28 +6,25 @@ import type {
   WebsocketCoin,
   WebSocketStatus,
 } from "@/types/websocket";
+import { WebSocketMessageSchema } from "@/types/zod-schemas";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { z } from "zod";
-
-const WebSocketMessageSchema = z.object({
-  name: z.string(),
-  symbol: z.string(),
-  uri: z.string().url(),
-  mint: z.string(),
-});
 
 const getCoinMetadata = async (
   uri: string,
 ): Promise<WebsocketCoin["retrievedMetadata"] | null> => {
   try {
     const response = await fetch(uri);
-    const data = await response.json();
+    const data: unknown = await response.json();
+    if (!data || typeof data !== "object") return null;
+    const record = data as Record<string, unknown>;
     return {
-      description: data.description ?? undefined,
-      imageUrl: data.image ?? undefined,
-      createdOn: data.createdOn ?? undefined,
-      twitter: data.twitter ?? undefined,
-      website: data.website ?? undefined,
+      description:
+        typeof record.description === "string" ? record.description : undefined,
+      imageUrl: typeof record.image === "string" ? record.image : undefined,
+      createdOn:
+        typeof record.createdOn === "string" ? record.createdOn : undefined,
+      twitter: typeof record.twitter === "string" ? record.twitter : undefined,
+      website: typeof record.website === "string" ? record.website : undefined,
     };
   } catch (e) {
     console.log("[getCoinMetadata] Error fetching coin metadata:", e);
@@ -60,9 +57,9 @@ export const useWebSocket = (): UseWebSocketReturn => {
         reconnectAttemptsRef.current = 0;
       };
 
-      ws.onmessage = async (event) => {
+      ws.onmessage = async (event: MessageEvent<string>) => {
         try {
-          const rawData = JSON.parse(event.data);
+          const rawData: unknown = JSON.parse(event.data);
 
           const validatedMessage = WebSocketMessageSchema.parse(rawData);
           console.log("Received valid message:", validatedMessage);
@@ -83,7 +80,7 @@ export const useWebSocket = (): UseWebSocketReturn => {
         }
       };
 
-      ws.onclose = (event) => {
+      ws.onclose = (event: CloseEvent) => {
         console.log("WebSocket disconnected:", event.code, event.reason);
         setStatus("disconnected");
         wsRef.current = null;
@@ -106,7 +103,7 @@ export const useWebSocket = (): UseWebSocketReturn => {
         }
       };
 
-      ws.onerror = (error) => {
+      ws.onerror = (error: Event) => {
         console.error("WebSocket error:", error);
         setError("WebSocket connection error");
         setStatus("error");
